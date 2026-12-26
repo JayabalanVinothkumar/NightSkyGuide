@@ -1,6 +1,6 @@
 # Night sky guide: project context
 
-Status: first version finished, not hosted yet (December 2026).
+Status: live at https://jayabalanvinothkumar.github.io/NightSkyGuide/. Redesigned as a full-screen sky in December 2026.
 
 ## What it is
 
@@ -12,9 +12,9 @@ A web app that shows the sky above any place at any time and tells you what is w
 - **Object details:** tap an object for its direction, height, brightness, distance (Sun, Moon and planets), and rise, highest and set times. "Go to when it's up" jumps to a time when it is visible.
 - **Tonight:** sunset, sunrise, hours of full darkness, Moon phase, best time for each planet, and easy targets up now.
 - **Coming up:** new and full Moons, lunar and solar eclipses visible from the chosen place, and meteor showers.
-- **Time:** slider 12 hours each way, Play, Tonight, Now, or any date from 1900 to 2100.
+- **Time strip:** 24 hours painted in the colour of the sky, so day, dusk and full darkness show at a glance. Drag it to move time. With an object chosen, a line shows its height through the day. Also Play, Skip to dark, Now, or any date from 1900 to 2100.
 - **Place:** 24 cities (default Berlin) or typed coordinates. "Use my location" appears once hosted.
-- **Show:** layers on or off, faintest stars, red night light, constellation names in Latin, English or German.
+- **Options:** layers on or off, keep the controls on screen, faintest stars, red night light, constellation names in Latin, English or German.
 - **Point phone:** the map follows the phone's direction. Appears only when hosted, on touch devices.
 - **Keyboard:** arrow keys look around, plus and minus zoom, when the map has focus.
 - By day, the app opens on tonight's dark sky.
@@ -47,12 +47,17 @@ Other main parts of `app.js`:
 | Name | Role |
 |---|---|
 | `CITIES`, `PL`, `MT`, `SHOWERS` | City list, planets, Messier types, meteor showers |
-| `set`, `view`, `t`, `sel`, `tab` | Saved settings, camera, current time, selected object, open panel |
+| `set`, `view`, `t`, `sel`, `tab`, `from` | Saved settings, camera, current time, selected object, open panel, panel to go back to |
+| `sheet()` | Shows the one sheet: a panel, an object, or closed |
+| `centre()` | Moves the middle of the view clear of the sheet and controls |
+| `strip()`, `scrubTo()` | Paints and drags the time strip |
+| `wake()`, `hush()` | Bring back or fade the controls |
+| `toast()` | Short messages |
 | `moveTo()` | Changes the time and refreshes everything |
 | `place()` | Changes the location |
-| `info()` | Object details card |
+| `info()` | Object details, shown in the sheet |
 | `tonight()`, `events()` | Tonight plan and coming events, both cached |
-| `PANEL` | Contents of the Tonight, Search, Place and Show panels |
+| `PANEL` | Contents of the Tonight, Search, Place and Options panels |
 | `ACT` | Button actions, linked by `data-a` attributes |
 | `orient()` | Phone direction sensor |
 | `window.SkyTest` | Hooks used for automated checks |
@@ -65,23 +70,27 @@ Other main parts of `app.js`:
 - Petrol: background `#06242c`, panels `#0c3640`, lines `#24545e`.
 - Text `#eef6f2`, secondary text `#a5c3c4`, accent coral `#ff8468`.
 - Jost, in the spirit of classic planetarium lettering.
-- Phone: map on top, time bar and tabs below, panels cover the map. From 860 px wide: map on the left, panel on the right.
+- The sky fills the screen at every size. The controls fade after 5 seconds or when the sky is dragged, and return with a tap, a key or the mouse.
+- Everything else opens in one sheet that slides up from the bottom. From 700 px wide it sits at the left, 380 px wide.
+- Coral marks only the main action, the current selection and state (and the four main compass points).
+- Every empty or refused case has its own message: no sunset, no planets, nothing found, location or direction refused.
 
 ## Hosting
 
 1. Upload the `sky/` folder to any static host, such as Cloudflare Pages, Netlify or GitHub Pages.
 2. Serve it over HTTPS. Offline use, location and phone direction need it.
-3. After changing files, raise the version `sky-v1` at the top of `sw.js`.
+3. After changing files, raise the version (now `sky-v2`) at the top of `sw.js`.
 
 To run it on a computer, start `python3 -m http.server` in the folder above and open `http://localhost:8000/sky/`.
 
 ## Tested
 
 - Jupiter, Moon and Saturn: the map's height and direction matched Astronomy Engine's own horizon calculation.
-- No script errors in a browser at 390 x 800 and 1200 x 760.
+- No script errors in a browser at 320 x 568, 390 x 800, 800 x 370 and 1280 x 760.
+- Point phone with simulated sensor readings, and offline use after the first visit.
 - Places where the Sun does not set or rise (Tromsø, North Pole) and the southern hemisphere (Sydney).
 
-Not tested: a real phone, the phone direction feature, or offline use on a live host.
+Not tested: the phone direction feature with a real phone's sensors.
 
 ## Known limits
 
@@ -93,7 +102,7 @@ Not tested: a real phone, the phone direction feature, or offline use on a live 
 
 ## Next steps
 
-1. Host it and test on a real phone, especially the phone direction feature.
+1. Test the phone direction feature on a real phone.
 2. Add a cloud forecast to Tonight.
 3. Add space station passes.
 4. Use the correct time zone for typed coordinates.
