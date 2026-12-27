@@ -14,3 +14,5 @@ THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND 
 astronomy-engine: MIT License, (c) 2019-2023 Don Cross. https://github.com/cosinekitty/astronomy
 
 Jost typeface: SIL Open Font License 1.1
+
+Roboto typeface: SIL Open Font License 1.1, (c) 2011 The Roboto Project Authors. https://github.com/googlefonts/roboto-classic

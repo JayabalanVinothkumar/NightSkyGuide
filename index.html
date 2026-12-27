@@ -1,89 +1,145 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Night sky guide</title>
-<meta name="claude:search" content="A planetarium for any place and time. Drag and zoom a live star map, search stars, planets, constellations and Messier objects, and see what is worth looking at tonight, with rise and set times, the Moon and coming eclipses. Dark petrol sky with coral accents. Also known as a star chart, stargazing app or sky map.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06242c">
+<meta name="claude:search" content="A planetarium for any place and time. Drag and zoom a live star map, search stars, planets, constellations and Messier objects, and see what is worth looking at tonight, with rise and set times, the Moon and coming eclipses. Dark petrol sky with coral accents and Material-style controls. Also known as a star chart, stargazing app or sky map.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#04151a">
 <meta name="apple-mobile-web-app-title" content="Night sky"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @font-face{font-family:Jost;src:url(jost-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
-:root{color-scheme:dark;--ground:#04151a;--bg:#06242c;--up:#0c3640;--line:#24545e;--edge:#5d8f97;--ink:#eef6f2;--mute:#a5c3c4;--hot:#ff8468;--dock:170px;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
+@font-face{font-family:Roboto;src:url(roboto-latin-wght-normal.woff2);font-weight:100 900;font-display:swap}
+/* Material 3 dark roles, from the petrol and coral palette. Roboto for the controls, Jost for the lettering on the map. */
+:root{color-scheme:dark;
+--lowest:#04151a;--low:#08262e;--mid:#0c2f38;--high:#133b45;--highest:#1c4853;
+--on:#e8f2f0;--on2:#adc8c9;--outline:#7a9ea4;--faint:#2a525c;
+--primary:#ff8468;--on-primary:#2f0d05;--second:#235461;--on-second:#d2eef0;--error:#ffb4a3;
+--ease:cubic-bezier(.05,.7,.1,1);--dock:190px;--nav:72px;
+--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--ground);color:var(--ink);font:17px/1.45 Jost,Futura,"Century Gothic",sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--lowest);color:var(--on);font:16px/1.5 Roboto,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,dl,dd{margin:0}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer;-webkit-user-select:none;user-select:none}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--on);outline-offset:2px}
 .hide{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.m{color:var(--mute);font-size:15px}
+.m{color:var(--on2);font-size:14px;line-height:1.45}
 [hidden]{display:none!important}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
 
-/* the sky is the page; everything else floats on it */
+/* touch ripple and state layer */
+button{position:relative;overflow:hidden}
+button::before{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+@media(hover:hover){button:hover::before{opacity:.08}}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.16;pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:rip .45s var(--ease) forwards}
+@keyframes rip{60%{opacity:.16}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+/* the sky is the page; the controls float on it and slide away */
 .app{position:fixed;inset:0;overflow:hidden}
 #c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#c:active{cursor:grabbing}#c:focus-visible{outline-offset:-4px}
-.chrome{transition:opacity .28s ease-out}
-.quiet .chrome{opacity:0;pointer-events:none}
-.quiet.playing .clock{opacity:1}
+.chrome{transition:transform .35s var(--ease),opacity .25s}
+.quiet .chrome{pointer-events:none}
 
-#place{position:absolute;z-index:1;left:calc(12px + var(--sl));top:calc(12px + var(--st));max-width:min(60vw,360px);min-height:44px;padding:6px 16px;border:0;border-radius:22px;background:#06242ce0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.side{position:absolute;z-index:1;right:calc(12px + var(--sr));top:calc(12px + var(--st));display:grid;border-radius:22px;background:#06242ce0;overflow:hidden}
-.side button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center}.side button:focus-visible{outline-offset:-4px;border-radius:22px}
-svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+/* search bar */
+#bar{position:absolute;z-index:3;left:calc(12px + var(--sl));right:calc(12px + var(--sr));top:calc(10px + var(--st));height:56px;display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;border-radius:28px;background:var(--high)}
+#bar:focus-within{background:var(--highest)}
+#bar label{flex:1;display:flex;align-items:center;gap:12px;margin:0;color:var(--on2)}
+#q{flex:1;width:100%;height:56px;min-height:0;border:0;padding:0;background:none;color:var(--on);font-size:16px;outline:0;appearance:none}#q::placeholder{color:var(--on2);opacity:1}#q::-webkit-search-cancel-button{display:none}
+#bar:has(#q:focus-visible){outline:2px solid var(--primary)}
+#place{flex:none;max-width:44%;height:40px;padding:0 14px 0 10px;border-radius:20px;background:var(--second);color:var(--on-second);font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}#place svg{width:20px;height:20px}#place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quiet #bar{transform:translateY(calc(-80px - var(--st)))}
 
-.dock{position:absolute;z-index:3;inset:auto 0 0;padding:30px calc(16px + var(--sr)) var(--sb) calc(16px + var(--sl));background:linear-gradient(#04151a00,#04151af2 30px)}
-.open .dock{background:var(--ground);padding-top:10px}
-.clock{display:flex;align-items:center;gap:8px;min-height:44px}
-#when{flex:1;font-variant-numeric:tabular-nums;line-height:1.15}#when b{font-size:24px;font-weight:500}#when span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.strip{position:relative;height:50px;margin-top:6px;touch-action:none;cursor:ew-resize;border-radius:4px}
+.side{position:absolute;z-index:1;right:calc(12px + var(--sr));top:calc(78px + var(--st));display:grid;border-radius:24px;background:var(--mid);overflow:hidden}
+.side button{width:48px;height:48px;display:grid;place-items:center;color:var(--on2)}.side button:focus-visible{outline-offset:-4px;border-radius:24px}
+.quiet .side{transform:translateX(calc(72px + var(--sr)))}
+
+/* floating action button */
+#fab{position:absolute;z-index:1;right:calc(16px + var(--sr));bottom:calc(var(--dock) + 16px);height:56px;padding:0 20px 0 16px;border-radius:16px;background:var(--primary);color:var(--on-primary);font-weight:500;display:flex;align-items:center;gap:12px;box-shadow:0 3px 8px #0009}
+#fab[aria-pressed=true]{background:var(--second);color:var(--on-second)}
+.open #fab{transform:scale(.6);opacity:0;pointer-events:none;visibility:hidden}.quiet #fab{transform:translateY(calc(var(--dock) + 90px))}
+.app:has(#toast.on):not(.quiet) #fab{transform:translateY(-76px)}
+
+/* time */
+#dock{position:absolute;z-index:3;inset:auto 0 calc(var(--nav) + var(--sb));padding:10px calc(16px + var(--sr)) 6px calc(16px + var(--sl));background:var(--mid);border-radius:28px 28px 0 0}
+.open #dock{border-radius:0}
+.quiet #dock{transform:translateY(calc(100% + var(--nav) + var(--sb)))}.quiet.playing #dock{transform:translateY(calc(var(--nav) + var(--sb)))}
+.clock{display:flex;align-items:center;gap:8px;min-height:48px}
+#when{flex:1;font-variant-numeric:tabular-nums;line-height:1.2}#when b{font-size:24px;font-weight:500}#when span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{height:36px;padding:0 14px;border:1px solid var(--outline);border-radius:8px;font-size:14px;font-weight:500;white-space:nowrap;overflow:visible}.chip::after{content:"";position:absolute;inset:-7px -3px}
+.ib{flex:none;width:48px;height:48px;border-radius:24px;display:grid;place-items:center}#play{background:var(--second);color:var(--on-second)}#play svg{fill:currentColor}#play[aria-pressed=true]{border-radius:16px}
+.strip{position:relative;height:50px;margin-top:6px;touch-action:none;cursor:ew-resize;border-radius:8px}
 .strip canvas{position:absolute;inset:0;width:100%;height:100%}.strip input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
-.strip:has(input:focus-visible){outline:3px solid var(--hot);outline-offset:3px}
-#tabs{display:flex;margin:0 -8px}
-#tabs button{flex:1;min-height:58px;padding:6px 2px;border:0;background:none;color:var(--mute);font-size:15px;line-height:1.2;display:grid;justify-items:center;align-content:center;gap:3px;white-space:nowrap}
-#tabs button[aria-pressed=true]{color:var(--hot);font-weight:500}
+.strip:has(input:focus-visible){outline:3px solid var(--on);outline-offset:3px}
 
-.b{min-height:44px;padding:6px 14px;border:1px solid var(--edge);background:none;border-radius:22px;white-space:nowrap}
-.b.p{background:var(--hot);color:#2b0d06;border-color:var(--hot);font-weight:500}
+/* navigation bar */
+#tabs{position:absolute;z-index:3;inset:auto 0 0;height:calc(var(--nav) + var(--sb));padding:0 var(--sr) var(--sb) var(--sl);display:flex;background:var(--mid)}
+#tabs button{flex:1;padding:8px 0;display:grid;justify-items:center;align-content:center;gap:4px;font-size:12px;font-weight:500;line-height:16px;color:var(--on2)}#tabs button::before{display:none}
+#tabs i{position:relative;width:64px;height:32px;display:grid;place-items:center;border-radius:16px}#tabs i::before{content:"";position:absolute;inset:0;border-radius:16px;background:var(--second);transform:scaleX(.4);opacity:0;transition:transform .3s var(--ease),opacity .15s}#tabs svg{position:relative}
+#tabs button:focus-visible{outline-offset:-4px;border-radius:16px}
+#tabs [aria-current] {color:var(--on)}#tabs [aria-current] i{color:var(--on-second)}#tabs [aria-current] i::before{transform:none;opacity:1}#tabs [aria-current] .f{fill:currentColor}
+.quiet #tabs{transform:translateY(100%)}
 
-/* one sheet for plans, search, place, options and object details */
-#sheet{position:absolute;z-index:2;left:0;right:0;bottom:var(--dock);max-height:calc(100% - var(--dock) - 72px - var(--st));display:flex;flex-direction:column;background:var(--bg);border-radius:20px 20px 0 0;transform:translateY(100%);visibility:hidden;transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s .28s;outline:0}
+/* bottom sheet */
+#sheet{position:absolute;z-index:2;left:0;right:0;bottom:var(--dock);max-height:calc(100% - var(--dock) - 78px - var(--st));display:flex;flex-direction:column;background:var(--low);border-radius:28px 28px 0 0;transform:translateY(100%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s;outline:0}
 #sheet.full{height:100%}
-.open #sheet{transform:none;visibility:visible;transition:transform .28s cubic-bezier(.2,.8,.3,1),visibility 0s}
+.open #sheet{transform:none;visibility:visible;transition:transform .35s var(--ease),visibility 0s}
 #sheet.drag{transition:none}
-.grip{flex:none;position:relative;display:flex;align-items:start;gap:4px;padding:20px 8px 6px 18px;touch-action:none;cursor:grab}
-.grip::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--edge)}
-.grip h2{flex:1;font-size:27px;font-weight:500;line-height:1.15;padding-top:5px;overflow-wrap:anywhere}
-.grip button{flex:none;min-width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:22px}.grip #back{margin-left:-12px}
-#body{overflow:auto;overscroll-behavior:contain;padding:4px 18px 20px}
-#body h3{font-size:20px;font-weight:500;line-height:1.2;margin:26px 0 4px}
-.where{font-size:19px;line-height:1.35;margin:8px 0 12px}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px;font-variant-numeric:tabular-nums}.facts dt{color:var(--mute);font-size:15px}.facts dd{font-size:20px;font-weight:500;line-height:1.2}
+.grip{flex:none;position:relative;display:flex;align-items:start;gap:4px;padding:26px 12px 4px 24px;touch-action:none;cursor:grab}
+.grip::before{content:"";position:absolute;left:50%;top:12px;width:32px;height:4px;margin-left:-16px;border-radius:2px;background:var(--outline)}
+.grip h2{flex:1;font-size:24px;font-weight:400;line-height:1.3;padding-top:8px;overflow-wrap:anywhere}.grip #back{margin-left:-16px}
+#body{overflow:auto;overscroll-behavior:contain;padding:4px 16px 24px}#body>p,#body>h3{padding:0 8px}
+#body h3{font-size:14px;font-weight:500;line-height:20px;color:var(--on2);margin:24px 0 8px}
+.where{font-size:16px;margin:4px 0 14px}
+.facts{display:flex;gap:2px;font-variant-numeric:tabular-nums}.facts>div{flex:1;padding:10px 14px 12px;background:var(--high);border-radius:4px}.facts>:first-child{border-radius:16px 4px 4px 16px}.facts>:last-child{border-radius:4px 16px 16px 4px}.facts dt{color:var(--on2);font-size:12px;font-weight:500}.facts dd{font-size:20px;line-height:1.3}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.li{display:flex;gap:12px;align-items:center;width:100%;min-height:60px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left}.li>.t{flex:1}.li b{font-weight:500}.li .n{font-variant-numeric:tabular-nums;text-align:right;color:var(--mute);font-size:15px;max-width:42%}
-.orb{flex:none;width:26px;height:26px;border-radius:50%}
-.vis{display:block;height:4px;background:var(--line);border-radius:2px;position:relative;margin-top:8px}.vis i{position:absolute;top:0;bottom:0;background:var(--mute);border-radius:2px}
-label{display:block;margin-top:12px}.ck{display:flex;gap:14px;align-items:center;min-height:48px;margin:0}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-input,select{min-height:46px;width:100%;padding:6px 12px;border:1px solid var(--edge);border-radius:8px;background:var(--ground);font-size:17px}
-#body input[type=range]{padding:0;border:0;background:none;accent-color:var(--hot)}input[type=checkbox]{flex:none;width:22px;min-height:22px;height:22px;accent-color:var(--hot)}
-.err{color:#ffb09c;margin-top:8px}
+.b{min-height:48px;padding:0 24px;border-radius:24px;background:var(--second);color:var(--on-second);font-size:14px;font-weight:500;white-space:nowrap}.b.p{background:var(--primary);color:var(--on-primary)}
 
-#toast{position:absolute;z-index:4;left:50%;top:calc(68px + var(--st));transform:translateX(-50%);width:max-content;max-width:min(420px,calc(100% - 32px));padding:10px 18px;border-radius:12px;background:var(--ink);color:#06242c;line-height:1.35;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}#toast.on{opacity:1;visibility:visible;transition:opacity .2s}
+/* grouped list */
+.group{display:grid;gap:2px}.group>*{background:var(--high);border-radius:4px}.group>:first-child{border-top-left-radius:20px;border-top-right-radius:20px}.group>:last-child{border-bottom-left-radius:20px;border-bottom-right-radius:20px}
+.li{display:flex;gap:16px;align-items:center;width:100%;min-height:64px;padding:10px 16px;text-align:left;line-height:1.4}.li>.t{flex:1}.li b{font-weight:500}.li .n{font-variant-numeric:tabular-nums;text-align:right;color:var(--on2);font-size:14px;max-width:42%}
+.li:focus-visible{outline-offset:-3px}
+.orb{flex:none;width:32px;height:32px;border-radius:50%}
+.vis{display:block;height:4px;background:var(--faint);border-radius:2px;position:relative;margin-top:8px}.vis i{position:absolute;top:0;bottom:0;background:var(--on2);border-radius:2px}
+
+/* switches, slider and filled fields */
+.ck{display:flex;gap:16px;align-items:center;min-height:56px;padding:4px 16px;cursor:pointer}.ck span{flex:1;line-height:1.4}
+.ck input{appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border:2px solid var(--outline);border-radius:16px;background:var(--highest);cursor:pointer;transition:background .2s,border-color .2s}
+.ck input::before{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--outline);transition:transform .25s var(--ease),background .2s}
+.ck input:checked{background:var(--primary);border-color:var(--primary)}.ck input:checked::before{transform:translateX(20px) scale(1.5);background:var(--on-primary)}
+.sl{display:block;padding:12px 16px}.sl input{appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+.sl input::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--primary) var(--v),var(--second) var(--v))}.sl input::-webkit-slider-thumb{appearance:none;width:4px;height:44px;margin-top:-14px;border-radius:2px;background:var(--primary);box-shadow:0 0 0 6px var(--high)}
+.sl input::-moz-range-track{height:16px;border-radius:8px;background:var(--second)}.sl input::-moz-range-progress{height:16px;border-radius:8px;background:var(--primary)}.sl input::-moz-range-thumb{width:4px;height:44px;border:0;border-radius:2px;background:var(--primary);box-shadow:0 0 0 6px var(--high)}
+.fd{display:block;position:relative;margin-top:12px;background:var(--highest);border-radius:8px 8px 0 0;border-bottom:1px solid var(--outline);color:var(--on2);font-size:12px;padding:8px 16px 0;line-height:16px}
+.fd:focus-within{border-bottom:2px solid var(--primary);color:var(--on)}.fd input,.fd select{display:block;width:100%;height:32px;border:0;padding:0;background:none;color:var(--on);font-size:16px;outline:0}.fd option{background:var(--high)}
+.group .fd{margin:0;border-radius:4px 4px 20px 20px;border-bottom:0;background:var(--high);padding:10px 16px 6px}.group .fd:focus-within{outline:2px solid var(--primary);outline-offset:-2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.err{color:var(--error);margin-top:8px}
+
+/* snackbar */
+#toast{position:absolute;z-index:4;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(var(--dock) + 12px);max-width:480px;margin:auto;padding:14px 16px;border-radius:8px;background:var(--on);color:#10313a;font-size:14px;line-height:1.4;box-shadow:0 3px 8px #0009;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .3s var(--ease),visibility 0s .3s}#toast.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .3s var(--ease)}.quiet #toast{bottom:calc(24px + var(--sb))}
 #red{position:fixed;inset:0;z-index:50;background:#ff2a12;mix-blend-mode:multiply;pointer-events:none}
 
 @media(max-width:699px){.app:has(#sheet.full:not([inert])) .side{opacity:0;pointer-events:none}}
-@media(max-width:359px){#tabs button{font-size:13px}.clock{gap:4px}.clock .b{padding:6px 8px;font-size:15px}#when{min-width:64px}}
+@media(max-width:359px){.clock{gap:6px}.chip{padding:0 9px}}
+/* wide screens: navigation rail, floating time card, side sheet */
 @media(min-width:700px){
-.dock{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:0 24px;align-items:center;padding-bottom:calc(6px + var(--sb))}
-.clock{min-width:210px}.strip{margin:0}#tabs{margin:0}#tabs button{min-width:78px}
-#sheet{left:calc(12px + var(--sl));right:auto;width:380px;bottom:calc(var(--dock) + 12px);max-height:calc(100% - var(--dock) - 80px - var(--st));border-radius:16px;transform:translateY(calc(100% + var(--dock)))}
-.open .dock{background:linear-gradient(#04151a00,#04151af2 30px);padding-top:30px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#tabs{inset:0 auto 0 0;width:calc(88px + var(--sl));height:auto;padding:var(--st) 0 0 var(--sl);flex-direction:column;justify-content:center;gap:4px;background:var(--lowest)}#tabs button{flex:0 0 64px}
+.quiet #tabs{transform:translateX(-100%)}
+#bar{left:calc(104px + var(--sl));right:auto;width:380px}
+.side{top:calc(12px + var(--st))}
+#dock,.open #dock{left:calc(104px + var(--sl));right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));padding:10px 24px 8px;border-radius:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:center}
+.quiet #dock{transform:translateY(calc(100% + 24px + var(--sb)))}.quiet.playing #dock{transform:none}
+.clock{min-width:200px}.strip{margin:0}
+#sheet{left:calc(104px + var(--sl));right:auto;width:380px;bottom:calc(var(--dock) + 12px);max-height:calc(100% - var(--dock) - 90px - var(--st));border-radius:28px;transform:translateY(calc(100% + var(--dock) + 24px))}
+#toast{left:calc(104px + var(--sl))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rip{display:none}}
 </style></head><body>
 <div class="app" id="app"><h1 class="hide">Night sky guide</h1>
 <canvas id="c" tabindex="0" aria-label="Star map. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
-<button class="chrome" id="place" data-a="tab" data-v="place"></button>
+<div class="chrome" id="bar"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="q" type="search" placeholder="Search the sky" aria-label="Search the sky" autocomplete="off" enterkeyhint="search"></label><button id="place" data-a="tab" data-v="place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11Z"/><circle cx="12" cy="10" r="2.200"/></svg><span></span></button></div>
 <div class="side chrome"><button data-a="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button data-a="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-a="dome" aria-label="Show the whole sky" title="Whole sky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button></div>
-<div class="dock" id="dock"><div class="clock chrome"><output id="when"></output><button class="b" data-a="dark" id="dark">Skip to dark</button><button class="b" data-a="now" id="now">Now</button><button class="b" data-a="play" id="play">Play</button></div>
-<div class="strip chrome" id="strip"><canvas id="sc"></canvas><input type="range" id="scrub" min="-720" max="720" step="5" value="0" aria-label="Move time up to 12 hours back or forward"></div>
-<div class="chrome" id="tabs"></div></div>
-<section id="sheet" tabindex="-1" aria-labelledby="st" inert><div class="grip" id="grip"><button id="back" data-a="back"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button><h2 id="st"></h2><button data-a="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button></div><div id="body"></div></section>
+<button class="chrome" id="fab" data-a="compass" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="9" width="9" height="13" rx="2"/><path d="M12 6V2M7 6.500 4.800 3.500M17 6.500l2.200-3"/></svg><span>Point phone</span></button>
+<div class="chrome" id="dock"><div class="clock"><output id="when"></output><button class="chip" data-a="dark" id="dark">To dark</button><button class="chip" data-a="now" id="now">Now</button><button class="ib" data-a="play" id="play"></button></div>
+<div class="strip" id="strip"><canvas id="sc"></canvas><input type="range" id="scrub" min="-720" max="720" step="5" value="0" aria-label="Move time up to 12 hours back or forward"></div></div>
+<nav class="chrome" id="tabs" aria-label="Main"></nav>
+<section id="sheet" tabindex="-1" aria-labelledby="st" inert><div class="grip" id="grip"><button class="ib" id="back" data-a="back"><svg viewBox="0 0 24 24"><path d="M19 12H5.500M11.500 6l-6 6 6 6"/></svg></button><h2 id="st"></h2><button class="ib" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button></div><div id="body"></div></section>
 <div id="toast" role="status"></div></div><div id="red" hidden></div>
 <script src="astronomy.browser.min.js"></script><script src="sky-data.js"></script><script src="app.js"></script>
 </body></html>

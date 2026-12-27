@@ -1,6 +1,6 @@
 # Night sky guide: project context
 
-Status: live at https://jayabalanvinothkumar.github.io/NightSkyGuide/. Redesigned as a full-screen sky in December 2026.
+Status: live at https://jayabalanvinothkumar.github.io/NightSkyGuide/. Redesigned as a full-screen sky with Material 3 (Flutter-style) controls in December 2026.
 
 ## What it is
 
@@ -12,7 +12,7 @@ A web app that shows the sky above any place at any time and tells you what is w
 - **Object details:** tap an object for its direction, height, brightness, distance (Sun, Moon and planets), and rise, highest and set times. "Go to when it's up" jumps to a time when it is visible.
 - **Tonight:** sunset, sunrise, hours of full darkness, Moon phase, best time for each planet, and easy targets up now.
 - **Coming up:** new and full Moons, lunar and solar eclipses visible from the chosen place, and meteor showers.
-- **Time strip:** 24 hours painted in the colour of the sky, so day, dusk and full darkness show at a glance. Drag it to move time. With an object chosen, a line shows its height through the day. Also Play, Skip to dark, Now, or any date from 1900 to 2100.
+- **Time strip:** 24 hours painted in the colour of the sky, so day, dusk and full darkness show at a glance. Drag it to move time. With an object chosen, a line shows its height through the day. Also Play, To dark, Now, or any date from 1900 to 2100.
 - **Place:** 24 cities (default Berlin) or typed coordinates. "Use my location" appears once hosted.
 - **Options:** layers on or off, keep the controls on screen, faintest stars, red night light, constellation names in Latin, English or German.
 - **Point phone:** the map follows the phone's direction. Appears only when hosted, on touch devices.
@@ -29,7 +29,8 @@ Plain HTML, CSS and JavaScript. No framework, build step, server, account, track
 | `app.js` | All app logic and drawing |
 | `sky-data.js` | Global `SKY`: stars, names, constellations, lines, Messier objects |
 | `astronomy.browser.min.js` | Astronomy Engine 2.1.19: positions, rise and set, phases, eclipses |
-| `jost-latin-wght-normal.woff2` | Jost font |
+| `jost-latin-wght-normal.woff2` | Jost font, for the map |
+| `roboto-latin-wght-normal.woff2` | Roboto font, for the controls |
 | `sw.js` | Offline copy after the first visit |
 | `manifest.webmanifest`, `icon-*.png` | Home screen install |
 | `LICENSES.txt` | Licences for the data, library and font |
@@ -67,11 +68,12 @@ Other main parts of `app.js`:
 ## Design
 
 - Always dark, because it is used at night.
-- Petrol: background `#06242c`, panels `#0c3640`, lines `#24545e`.
-- Text `#eef6f2`, secondary text `#a5c3c4`, accent coral `#ff8468`.
-- Jost, in the spirit of classic planetarium lettering.
+- Petrol surfaces from `#04151a` (lowest) to `#1c4853` (highest).
+- Text `#e8f2f0`, secondary text `#adc8c9`, primary coral `#ff8468`.
+- Jost for the lettering on the map, in the spirit of classic planetariums. Roboto for the controls.
+- Material 3 components written in plain CSS: search bar, navigation bar (a rail on wide screens), extended floating button for Point phone, bottom sheet, grouped lists, switches, filled fields, chips, snackbar and touch ripple. Colour roles are variables at the top of `index.html`.
 - The sky fills the screen at every size. The controls fade after 5 seconds or when the sky is dragged, and return with a tap, a key or the mouse.
-- Everything else opens in one sheet that slides up from the bottom. From 700 px wide it sits at the left, 380 px wide.
+- Everything else opens in one sheet that slides up from the bottom. From 700 px wide it sits beside the navigation rail, 380 px wide.
 - Coral marks only the main action, the current selection and state (and the four main compass points).
 - Every empty or refused case has its own message: no sunset, no planets, nothing found, location or direction refused.
 
@@ -79,7 +81,7 @@ Other main parts of `app.js`:
 
 1. Upload the `sky/` folder to any static host, such as Cloudflare Pages, Netlify or GitHub Pages.
 2. Serve it over HTTPS. Offline use, location and phone direction need it.
-3. After changing files, raise the version (now `sky-v2`) at the top of `sw.js`.
+3. After changing files, raise the version (now `sky-v3`) at the top of `sw.js`.
 
 To run it on a computer, start `python3 -m http.server` in the folder above and open `http://localhost:8000/sky/`.
 
