@@ -6,7 +6,8 @@ const Render = (() => {
 precision highp float;
 const float PI=3.14159265359;
 vec4 wrapped(sampler2D s, vec2 uv){ // no seam where the map joins
-  float a=fract(uv.x), b=fract(uv.x+.5)-.5; vec2 q=vec2(fwidth(a)<=fwidth(b)+1e-5?a:b, uv.y); return texture(s,q); }
+  float a=fract(uv.x), b=fract(uv.x+.5), ax=dFdx(a), bx=dFdx(b), ay=dFdy(a), by=dFdy(b);
+  return textureGrad(s, vec2(a,uv.y), vec2(abs(ax)<abs(bx)?ax:bx,dFdx(uv.y)), vec2(abs(ay)<abs(by)?ay:by,dFdy(uv.y))); }
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 `;
   // colour of the clear air in one direction. d and sun: x north, y west, z up

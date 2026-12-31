@@ -86,7 +86,7 @@ Other main parts of `app.js`:
 
 1. Upload the `sky/` folder to any static host, such as Cloudflare Pages, Netlify or GitHub Pages.
 2. Serve it over HTTPS. Offline use, location and phone direction need it.
-3. After changing files, raise the version (now `sky-v4`) at the top of `sw.js`.
+3. After changing files, raise the version (now `sky-v5`) at the top of `sw.js`.
 
 To run it on a computer, start `python3 -m http.server` in the folder above and open `http://localhost:8000/sky/`.
 
@@ -94,6 +94,7 @@ To run it on a computer, start `python3 -m http.server` in the folder above and 
 
 - Jupiter, Moon and Saturn: the map's height and direction matched Astronomy Engine's own horizon calculation.
 - No script errors in a browser at 320 x 568, 390 x 800, 800 x 370 and 1280 x 760.
+- Safari's engine (WebKitGTK), not only Chrome. The two measure the page in a different order.
 - Point phone with simulated sensor readings, and offline use after the first visit.
 - Places where the Sun does not set or rise (Tromsø, North Pole) and the southern hemisphere (Sydney).
 
