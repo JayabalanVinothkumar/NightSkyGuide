@@ -116,7 +116,40 @@ button::before{content:"";position:absolute;inset:0;background:currentColor;opac
 #toast{position:absolute;z-index:4;left:calc(12px + var(--sl));right:calc(12px + var(--sr));bottom:calc(var(--dock) + 12px);max-width:480px;margin:auto;padding:14px 16px;border-radius:8px;background:var(--on);color:#10313a;font-size:14px;line-height:1.4;box-shadow:0 3px 8px #0009;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .3s var(--ease),visibility 0s .3s}#toast.on{opacity:1;visibility:visible;transform:none;transition:opacity .2s,transform .3s var(--ease)}.quiet #toast{bottom:calc(24px + var(--sb))}
 #red{position:fixed;inset:0;z-index:50;background:#ff2a12;mix-blend-mode:multiply;pointer-events:none}
 
-@media(max-width:699px){.app:has(#sheet.full:not([inert])) .side{opacity:0;pointer-events:none}}
+
+/* ---- real materials: brushed petrol metal, glass, rubber and lacquer, all lit from above ---- */
+:root{--metal:url(tex/metal.webp);--rim:inset 0 1px 0 #ffffff3d,inset 0 2px 5px #ffffff14,inset 0 -1px 0 #000a,inset 0 -8px 16px #0004;--drop:0 1px 1px #000a,0 6px 12px #0007,0 18px 36px #0008;--well:inset 0 2px 5px #000c,inset 0 1px 1px #000,0 1px 0 #ffffff1f}
+#gl{position:absolute;inset:0;width:100%;height:100%}
+#bar,.side,#dock,#tabs,#sheet{background-color:#0d333d;background-image:linear-gradient(#ffffff1c,#ffffff05 40%,#0004),var(--metal);background-size:auto,512px 256px;background-blend-mode:normal,soft-light}
+#bar{box-shadow:var(--rim),var(--drop);background-color:#0f3944}#bar:focus-within{background-color:#15495a}
+#bar label{height:40px;margin-left:-8px;padding-left:10px;border-radius:20px;background:#03141acc;box-shadow:var(--well)}#q{height:40px}
+#place,.b,#play,.chip{background:linear-gradient(#3a7585,#235461 48%,#173f4a);box-shadow:inset 0 1px 0 #ffffff5c,inset 0 -2px 3px #0006,0 1px 1px #000b,0 3px 6px #0008;text-shadow:0 1px 1px #0009;border:0;color:#e6f7f7}
+#place:active,.b:active,#play:active,.chip:active,#play[aria-pressed=true]{background:linear-gradient(#143843,#1d4b57);box-shadow:inset 0 3px 6px #000b,0 1px 0 #ffffff24;transform:translateY(1px)}
+.side{box-shadow:var(--rim),var(--drop)}.side button+button{box-shadow:0 -1px 0 #000a,inset 0 1px 0 #ffffff1c}.side button:active{box-shadow:inset 0 3px 8px #000c}.side svg,#tabs svg,.ib svg{filter:drop-shadow(0 1px 1px #000b)}
+#fab{overflow:visible;border-radius:18px;background:radial-gradient(120% 90% at 50% -12%,#ffd9cc 0,#ff9d84 24%,#ff8468 48%,#d9583b 100%);box-shadow:inset 0 1px 0 #fff9,inset 0 -3px 5px #8b2610b0,inset 0 0 0 1px #ffffff26,0 0 0 4px #0a2a33,0 0 0 5px #ffffff2b,0 2px 3px 4px #000b,0 12px 22px 2px #000a;text-shadow:0 1px 0 #ffc6b680}
+#fab::after{content:"";position:absolute;left:10px;right:10px;top:3px;height:42%;border-radius:14px 14px 40px 40px;background:linear-gradient(#ffffff80,#ffffff08);pointer-events:none}
+#fab:active{box-shadow:inset 0 4px 9px #7d1f0cc0,0 0 0 4px #0a2a33,0 0 0 5px #ffffff2b,0 1px 2px 4px #000b}
+#fab[aria-pressed=true]{background:linear-gradient(#143843,#215463);color:#ffb39f;text-shadow:0 0 8px #ff846899;box-shadow:inset 0 4px 9px #000b,0 0 0 4px #0a2a33,0 0 0 5px #ffffff2b,0 2px 3px 4px #000b}#fab[aria-pressed=true]::after{opacity:.12}
+#dock{box-shadow:inset 0 1px 0 #ffffff47,inset 0 2px 6px #ffffff12,0 -10px 26px #0008}#tabs{background-color:#0a2a33;box-shadow:inset 0 1px 0 #000b,inset 0 2px 0 #ffffff1a}
+#when b{text-shadow:0 1px 2px #000c}
+#tabs i::before{background:linear-gradient(#071d24,#113a45);box-shadow:inset 0 2px 5px #000d,0 1px 0 #ffffff2b}#tabs [aria-current] i{color:#ffb39f}#tabs [aria-current] svg{filter:drop-shadow(0 0 5px #ff8468b0)}
+#sheet{background-color:#0a2a33;box-shadow:inset 0 1px 0 #ffffff52,inset 0 3px 8px #ffffff12,0 -14px 34px #000a}
+.grip::before{background:linear-gradient(#02090c,#1a4d5a);box-shadow:0 1px 0 #ffffff33;height:5px;border-radius:3px}.grip h2{text-shadow:0 2px 3px #000b}
+.group>*,.facts>div{background:linear-gradient(#174550,#103540);box-shadow:inset 0 1px 0 #ffffff24,inset 0 -1px 0 #0007,0 2px 4px #0006}
+.group{filter:drop-shadow(0 6px 10px #0006)}
+.b.p{background:linear-gradient(#ffb09b,#ff8468 46%,#dd5d40);color:var(--on-primary);text-shadow:0 1px 0 #ffc6b680;box-shadow:inset 0 1px 0 #fffa,inset 0 -2px 4px #8b261099,0 1px 1px #000b,0 5px 10px #0009}.b.p:active{background:linear-gradient(#d2573a,#f0795c);box-shadow:inset 0 3px 7px #7d1f0cb0}
+.moon,.orb{position:static;flex:none;width:52px;height:52px;margin:-2px;filter:drop-shadow(0 4px 5px #000a)}canvas.orb{width:46px;height:46px}
+.vis{height:6px;border-radius:3px;background:#03141a;box-shadow:var(--well)}.vis i{border-radius:3px;background:linear-gradient(#e8f7f6,#8fb4b8)}
+.ck input,.ck input:checked{border:0;background:#04171d;box-shadow:inset 0 3px 6px #000d,inset 0 0 0 1px #0008,0 1px 0 #ffffff33}.ck input:checked{background:linear-gradient(#c94a2c,#ff8f75);box-shadow:inset 0 3px 6px #5e1505c0,0 1px 0 #ffffff33,0 0 10px #ff846855}
+.ck input::before,.ck input:checked::before{left:3px;top:3px;width:26px;height:26px;background:radial-gradient(circle at 50% 18%,#fff,#d5e2e3 38%,#8ea9ae 78%,#6d8a90);box-shadow:0 2px 4px #000c,0 0 0 1px #0005,inset 0 -1px 2px #0004;transition:transform .25s var(--ease)}.ck input:checked::before{transform:translateX(20px)}
+.sl input::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--primary) var(--v),#04171d var(--v));box-shadow:inset 0 2px 5px #000b,0 1px 0 #ffffff33}.sl input::-webkit-slider-thumb{width:28px;height:28px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 50% 18%,#fff,#d5e2e3 38%,#8ea9ae 78%,#6d8a90);box-shadow:0 3px 6px #000c,0 0 0 1px #0005}
+.sl input::-moz-range-track{height:12px;background:#04171d}.sl input::-moz-range-progress{height:12px}.sl input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 50% 18%,#fff,#d5e2e3 38%,#8ea9ae 78%,#6d8a90);box-shadow:0 3px 6px #000c}
+.fd{border-radius:10px;border:0;background:#03141acc;box-shadow:var(--well)}.fd:focus-within{border:0;box-shadow:var(--well),0 0 0 2px var(--primary)}
+#toast{background:linear-gradient(#f7fcfb,#cfdedd);box-shadow:inset 0 1px 0 #fff,0 2px 3px #0009,0 14px 26px #0009}
+#globe{position:absolute;z-index:2;right:62px;top:-106px;width:136px;height:136px;touch-action:none;cursor:grab;filter:drop-shadow(0 14px 12px #000b)}#globe[data-g=Saturn],#globe[data-g=Star],#globe[data-g=Sun]{width:224px;height:224px;right:14px;top:-158px;clip-path:inset(0 0 44px)}
+@media(max-height:480px){#globe{display:none}}
+
+@media(max-width:699px){.open .side{opacity:0;pointer-events:none}}
 @media(max-width:359px){.clock{gap:6px}.chip{padding:0 9px}}
 /* wide screens: navigation rail, floating time card, side sheet */
 @media(min-width:700px){
@@ -127,19 +160,20 @@ button::before{content:"";position:absolute;inset:0;background:currentColor;opac
 #dock,.open #dock{left:calc(104px + var(--sl));right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));padding:10px 24px 8px;border-radius:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 24px;align-items:center}
 .quiet #dock{transform:translateY(calc(100% + 24px + var(--sb)))}.quiet.playing #dock{transform:none}
 .clock{min-width:200px}.strip{margin:0}
-#sheet{left:calc(104px + var(--sl));right:auto;width:380px;bottom:calc(var(--dock) + 12px);max-height:calc(100% - var(--dock) - 90px - var(--st));border-radius:28px;transform:translateY(calc(100% + var(--dock) + 24px))}
+#tabs{background-color:#061f26;box-shadow:inset -1px 0 0 #ffffff24,6px 0 18px #0007}#dock,.open #dock{box-shadow:var(--rim),var(--drop)}
+#sheet{box-shadow:var(--rim),var(--drop);left:calc(104px + var(--sl));right:auto;width:380px;bottom:calc(var(--dock) + 12px);max-height:calc(100% - var(--dock) - 90px - var(--st));border-radius:28px;transform:translateY(calc(100% + var(--dock) + 24px))}
 #toast{left:calc(104px + var(--sl))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rip{display:none}}
 </style></head><body>
 <div class="app" id="app"><h1 class="hide">Night sky guide</h1>
-<canvas id="c" tabindex="0" aria-label="Star map. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
+<canvas id="gl" aria-hidden="true"></canvas><canvas id="c" tabindex="0" aria-label="Star map. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
 <div class="chrome" id="bar"><label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/></svg><input id="q" type="search" placeholder="Search the sky" aria-label="Search the sky" autocomplete="off" enterkeyhint="search"></label><button id="place" data-a="tab" data-v="place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.500-6 6.500-11a6.500 6.500 0 0 0-13 0c0 5 6.500 11 6.500 11Z"/><circle cx="12" cy="10" r="2.200"/></svg><span></span></button></div>
 <div class="side chrome"><button data-a="in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button><button data-a="out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button><button data-a="dome" aria-label="Show the whole sky" title="Whole sky"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg></button></div>
 <button class="chrome" id="fab" data-a="compass" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="9" width="9" height="13" rx="2"/><path d="M12 6V2M7 6.500 4.800 3.500M17 6.500l2.200-3"/></svg><span>Point phone</span></button>
 <div class="chrome" id="dock"><div class="clock"><output id="when"></output><button class="chip" data-a="dark" id="dark">To dark</button><button class="chip" data-a="now" id="now">Now</button><button class="ib" data-a="play" id="play"></button></div>
 <div class="strip" id="strip"><canvas id="sc"></canvas><input type="range" id="scrub" min="-720" max="720" step="5" value="0" aria-label="Move time up to 12 hours back or forward"></div></div>
 <nav class="chrome" id="tabs" aria-label="Main"></nav>
-<section id="sheet" tabindex="-1" aria-labelledby="st" inert><div class="grip" id="grip"><button class="ib" id="back" data-a="back"><svg viewBox="0 0 24 24"><path d="M19 12H5.500M11.500 6l-6 6 6 6"/></svg></button><h2 id="st"></h2><button class="ib" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button></div><div id="body"></div></section>
+<section id="sheet" tabindex="-1" aria-labelledby="st" inert><canvas id="globe" role="img" data-g="" hidden></canvas><div class="grip" id="grip"><button class="ib" id="back" data-a="back"><svg viewBox="0 0 24 24"><path d="M19 12H5.500M11.500 6l-6 6 6 6"/></svg></button><h2 id="st"></h2><button class="ib" data-a="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></svg></button></div><div id="body"></div></section>
 <div id="toast" role="status"></div></div><div id="red" hidden></div>
-<script src="astronomy.browser.min.js"></script><script src="sky-data.js"></script><script src="app.js"></script>
+<script src="astronomy.browser.min.js"></script><script src="sky-data.js"></script><script src="render.js"></script><script src="app.js"></script>
 </body></html>

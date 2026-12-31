@@ -16,3 +16,9 @@ astronomy-engine: MIT License, (c) 2019-2023 Don Cross. https://github.com/cosin
 Jost typeface: SIL Open Font License 1.1
 
 Roboto typeface: SIL Open Font License 1.1, (c) 2011 The Roboto Project Authors. https://github.com/googlefonts/roboto-classic
+
+Pictures in tex/ (all resized and recompressed)
+- milky.webp: "The Milky Way panorama" by ESO/S. Brunier, CC BY 4.0. Stars softened. https://www.eso.org/public/images/eso0932a/
+- moon, sun, mercury, venus, mars, jupiter, saturn, uranus, neptune, ring: Solar System Scope, CC BY 4.0. https://www.solarsystemscope.com/textures/
+- land.webp: from the HDRI "Kiara 9 Dusk", Poly Haven, CC0. Sky removed. https://polyhaven.com/a/kiara_9_dusk
+- metal.webp: made for this app.

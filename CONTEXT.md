@@ -27,6 +27,8 @@ Plain HTML, CSS and JavaScript. No framework, build step, server, account, track
 |---|---|
 | `index.html` | Layout and all styling |
 | `app.js` | All app logic and drawing |
+| `render.js` | The 3D sky in WebGL 2: air, Milky Way, stars, globes, landscape. Without WebGL 2 the app paints a simple sky instead |
+| `tex/*.webp` | Pictures for `render.js` and the panel material |
 | `sky-data.js` | Global `SKY`: stars, names, constellations, lines, Messier objects |
 | `astronomy.browser.min.js` | Astronomy Engine 2.1.19: positions, rise and set, phases, eclipses |
 | `jost-latin-wght-normal.woff2` | Jost font, for the map |
@@ -41,7 +43,7 @@ Plain HTML, CSS and JavaScript. No framework, build step, server, account, track
 2. `compute()` builds one rotation matrix for the current time and place, and updates the Sun, Moon and planets as seen from that place.
 3. `turn()` rotates a vector into the local horizon (x north, y west, z up). `altaz()` turns it into height and direction.
 4. `proj()` maps it to the screen with a stereographic projection.
-5. `draw()` paints the canvas. `ask()` queues a redraw, so drawing happens only when something changes.
+5. `draw()` paints lines and labels on canvas `#c`, and passes the camera to `Render.frame()`, which paints canvas `#gl` below it. `ask()` queues a redraw, so drawing happens only when something changes.
 
 Other main parts of `app.js`:
 
@@ -60,6 +62,8 @@ Other main parts of `app.js`:
 | `tonight()`, `events()` | Tonight plan and coming events, both cached |
 | `PANEL` | Contents of the Tonight, Search, Place and Options panels |
 | `ACT` | Button actions, linked by `data-a` attributes |
+| `pose()`, `solid()` | Turn and light the Moon and planets as they are at that moment |
+| `globes()` | Draws the globe on the object sheet and the small ones in Tonight |
 | `orient()` | Phone direction sensor |
 | `window.SkyTest` | Hooks used for automated checks |
 
@@ -72,6 +76,7 @@ Other main parts of `app.js`:
 - Text `#e8f2f0`, secondary text `#adc8c9`, primary coral `#ff8468`.
 - Jost for the lettering on the map, in the spirit of classic planetariums. Roboto for the controls.
 - Material 3 components written in plain CSS: search bar, navigation bar (a rail on wide screens), extended floating button for Point phone, bottom sheet, grouped lists, switches, filled fields, chips, snackbar and touch ripple. Colour roles are variables at the top of `index.html`.
+- Realistic 3D materials on top of that: brushed petrol metal, inset wells, lacquered coral button, metal switch knobs, glass over the time strip. All are lit from above.
 - The sky fills the screen at every size. The controls fade after 5 seconds or when the sky is dragged, and return with a tap, a key or the mouse.
 - Everything else opens in one sheet that slides up from the bottom. From 700 px wide it sits beside the navigation rail, 380 px wide.
 - Coral marks only the main action, the current selection and state (and the four main compass points).
@@ -81,7 +86,7 @@ Other main parts of `app.js`:
 
 1. Upload the `sky/` folder to any static host, such as Cloudflare Pages, Netlify or GitHub Pages.
 2. Serve it over HTTPS. Offline use, location and phone direction need it.
-3. After changing files, raise the version (now `sky-v3`) at the top of `sw.js`.
+3. After changing files, raise the version (now `sky-v4`) at the top of `sw.js`.
 
 To run it on a computer, start `python3 -m http.server` in the folder above and open `http://localhost:8000/sky/`.
 
@@ -99,7 +104,9 @@ Not tested: the phone direction feature with a real phone's sensors.
 - With typed coordinates, times use the device's time zone, not that place's.
 - Meteor shower peaks are fixed yearly dates, and the hourly rates are approximate.
 - Atmospheric refraction is not applied to the map, so objects right at the horizon appear slightly too low.
-- The Milky Way is an artistic glow, not an exact map.
+- The Milky Way is a real photo panorama, softened, placed by galactic coordinates.
+- The landscape is one fixed photo, not the real view from the chosen place. Its hills are drawn at under half their height so they hide less of the sky.
+- The Moon, Sun and planets are drawn larger than they look. Star globes are illustrations.
 - No weather, light pollution, satellites, space station or notifications.
 
 ## Next steps
